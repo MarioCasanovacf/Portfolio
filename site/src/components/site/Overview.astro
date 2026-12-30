@@ -106,7 +106,7 @@ const b = base.endsWith('/') ? base : base + '/';
         <ul>
           <li><strong class="impact-lead">Made ML label quality auditable instead of taken on faith.</strong> A blind second rater and statistical acceptance gates decide what enters training, so the metrics reported are metrics that hold. The resulting classifier serves 26,000+ daily customer reviews in 20+ languages at 0.896 production accuracy (Kappa 0.806). <span class="prov">Anonymized client work</span></li>
           <li><strong class="impact-lead">Cut vendor-file onboarding from 4–6 hours to a 5–10 minute review-and-confirm conversation.</strong> A team of 8 specialized AI agents does the heavy field-by-field matching against an institutional platform's integration format — the human keeps the final decision, and every mapping stays traceable for audit. <span class="prov">Anonymized client work</span></li>
-          <li><strong class="impact-lead">Applied agentic and loop engineering.</strong> A coordination harness where parallel AI agents claim work from a dependency graph, never approve their own output, and release stale locks automatically, with a professional —agile or cascade, depending on the agents' work— observability loop that audits agent reasoning against real outcomes and evolves the harness itself. This governance layer helps turn experimental AI into something an enterprise can trust unsupervised, until the output needs to be revisited. <span class="prov">Internal tooling · independent build</span></li>
+          <li><strong class="impact-lead">Applied agentic and loop engineering.</strong> A <a href="https://huggingface.co/spaces/MarioCasanovaCF/serenissima-harness">coordination harness</a> where parallel AI agents claim work from a dependency graph, never approve their own output, and release stale locks automatically, with a professional —agile or cascade, depending on the agents' work— observability loop that audits agent reasoning against real outcomes and evolves the harness itself. This governance layer takes AI agents from a demo to work a company can answer for: the agent that builds does not sign off its own work, a second agent sent back 41 of 258 finished jobs, and the rules hold every release until a person says yes. <span class="prov">Open source · independent build</span></li>
           <li><strong class="impact-lead">Solved minority-class data scarcity with synthetic augmentation that can't flatter itself.</strong> Every generated sample is screened against a frozen validation set before training, so the reported accuracy was measured on data the model had never seen, and it held in production. <span class="prov">Anonymized client work</span></li>
         </ul>
       </div>
@@ -174,21 +174,25 @@ const b = base.endsWith('/') ? base : base + '/';
         <span class="showcase-tag">Agent Orchestration</span>
       </div>
       <div class="showcase-body">
-        <h3 class="showcase-title">Cost-Efficient AI Agent Infrastructure</h3>
+        <h3 class="showcase-title">Serenissima Harness</h3>
 
         <div class="showcase-question">
           <span class="question-label">The Question:</span>
-          "How do we build and run AI agents for complex coding tasks without letting API costs run our budget into the ground?"
+          "How do we put AI agents to work on code we depend on, without taking their word for it and without paying top-model prices for every step?"
         </div>
 
         <p class="showcase-desc">
-          I built a local, file-based coordination substrate that delegates simple reasoning tasks to cheaper models, reserving expensive frontier models only for high-level coordination and quality control.
+          Your agent says it's done. A different agent has to agree. I built the control layer for that: a shared task board splits the work, file locks keep the agents off each other's files, and the command refuses to let an agent approve its own work. The agent that checks can even come from another company: in one recorded run, Claude Code sent back work that Codex had called finished. It is the separation of duties that auditors already ask of people, applied to AI agents: who built it, who checked it and the written reason for any forced approval stay in files next to the code, and the rules hold every release until a person says yes.
         </p>
         <div class="showcase-results">
-          <strong>Result:</strong> Shifted the vast majority of AI query costs to cheaper model tiers while maintaining output quality.
+          <strong>Result:</strong> A second agent sent back 41 of the 258 jobs that the first one had called finished, about 1 in 6. Cheaper models handled 78% of the delegated tokens: at public list prices, 39% less than the same tokens on Opus.
         </div>
-        <div class="showcase-prov">Internal tooling · independent build</div>
-        <a href={`${b}case-studies/agent-harness`} class="showcase-link">Read technical case study →</a>
+        <div class="showcase-prov">Open source · independent build · one person's repository, mostly the harness working on itself, July to December 2026</div>
+        <div class="showcase-links">
+          <a href={`${b}case-studies/agent-harness`} class="showcase-link">Read technical case study →</a>
+          <a href="https://huggingface.co/spaces/MarioCasanovaCF/serenissima-harness" class="showcase-link">See it work ↗</a>
+          <a href="https://github.com/MarioCasanovacf/serenissima-harness" class="showcase-link">Source on GitHub ↗</a>
+        </div>
       </div>
     </div>
 
@@ -622,6 +626,12 @@ const b = base.endsWith('/') ? base : base + '/';
     text-transform: uppercase;
     color: var(--ink-4);
     margin-bottom: 16px;
+  }
+
+  .showcase-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
   }
 
   .showcase-link {
