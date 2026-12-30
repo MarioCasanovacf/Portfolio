@@ -11,6 +11,7 @@ interface Frontmatter {
   total?: number | string;
   domain?: string;
   date?: string;
+  updated?: string;
   title?: string;
   titleHtml?: string;
   lede?: string;
@@ -115,6 +116,7 @@ const formatDate = (d: any) => {
           {fm.domain && <span class="domain">{fm.domain}</span>}
           <span class="sep"></span>
           {fm.date && <span class="date">{formatDate(fm.date)}</span>}
+          {fm.updated && <span class="date updated">Updated {formatDate(fm.updated)}</span>}
         </div>
       )}
       {fm.title && (
@@ -278,6 +280,11 @@ const formatDate = (d: any) => {
     font-size: var(--t-eyebrow-size);
     color: var(--ink-3);
     letter-spacing: 0.04em;
+  }
+  .crumbs .updated { white-space: nowrap; }
+  @media (max-width: 760px) {
+    .crumbs:has(.updated) { flex-wrap: wrap; row-gap: var(--s-2); }
+    .crumbs .updated { flex-basis: 100%; }
   }
 
   .title {
