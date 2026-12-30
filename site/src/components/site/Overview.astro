@@ -106,7 +106,7 @@ const b = base.endsWith('/') ? base : base + '/';
         <ul>
           <li><strong class="impact-lead">Made ML label quality auditable instead of taken on faith.</strong> A blind second rater and statistical acceptance gates decide what enters training, so the metrics reported are metrics that hold. The resulting classifier serves 26,000+ daily customer reviews in 20+ languages at 0.896 production accuracy (Kappa 0.806). <span class="prov">Anonymized client work</span></li>
           <li><strong class="impact-lead">Cut vendor-file onboarding from 4–6 hours to a 5–10 minute review-and-confirm conversation.</strong> A team of 8 specialized AI agents does the heavy field-by-field matching against an institutional platform's integration format — the human keeps the final decision, and every mapping stays traceable for audit. <span class="prov">Anonymized client work</span></li>
-          <li><strong class="impact-lead">Applied agentic and loop engineering.</strong> A <a href="https://huggingface.co/spaces/MarioCasanovaCF/serenissima-harness">coordination harness</a> where parallel AI agents claim work from a dependency graph, never approve their own output, and release stale locks automatically, with a professional —agile or cascade, depending on the agents' work— observability loop that audits agent reasoning against real outcomes and evolves the harness itself. Every handoff, refusal and override leaves a record, so a person can check the work before trusting it. <span class="prov">Open source · independent build</span></li>
+          <li><strong class="impact-lead">Applied agentic and loop engineering.</strong> A <a href="https://huggingface.co/spaces/MarioCasanovaCF/serenissima-harness">coordination harness</a> where parallel AI agents claim work from a dependency graph, never approve their own output, and release stale locks automatically, with a professional —agile or cascade, depending on the agents' work— observability loop that audits agent reasoning against real outcomes and evolves the harness itself. This governance layer takes AI agents from a demo to work a company can answer for: the agent that builds does not sign off, a second agent sent back about 1 in 6 finished jobs, and a person decides what ships. <span class="prov">Open source · independent build</span></li>
           <li><strong class="impact-lead">Solved minority-class data scarcity with synthetic augmentation that can't flatter itself.</strong> Every generated sample is screened against a frozen validation set before training, so the reported accuracy was measured on data the model had never seen, and it held in production. <span class="prov">Anonymized client work</span></li>
         </ul>
       </div>
@@ -177,17 +177,17 @@ const b = base.endsWith('/') ? base : base + '/';
         <h3 class="showcase-title">Serenissima Harness</h3>
 
         <div class="showcase-question">
-          <span class="question-label">In one line:</span>
-          Your agent says it's done. A different agent has to agree.
+          <span class="question-label">The Question:</span>
+          "How do we put AI agents to work on code we depend on, without taking their word for it and without paying top-model prices for every step?"
         </div>
 
         <p class="showcase-desc">
-          I built a way to run several coding agents on one repository: a shared task board splits the work, file locks keep the agents off each other's files, and the command refuses to let an agent approve its own work.
+          Your agent says it's done. A different agent has to agree. I built the control layer for that: a shared task board splits the work, file locks keep the agents off each other's files, and the command refuses to let an agent approve its own work. It is the separation of duties that auditors already ask of people, applied to AI agents: who built it, who checked it and what was refused stay on record, and a person decides what ships.
         </p>
         <div class="showcase-results">
-          <strong>Result:</strong> 41 of 258 handoffs were sent back by a different agent, about 1 in 6. The count comes from a local log in one person's repository, and most of that work was the harness working on itself (snapshot of 26 December 2026).
+          <strong>Result:</strong> A second agent sent back 41 of the 258 jobs that the first one had called finished, about 1 in 6. Cheaper models did 78% of the delegated work: at public list prices, 39% less than the same tokens on Opus.
         </div>
-        <div class="showcase-prov">Open source · independent build</div>
+        <div class="showcase-prov">Open source · independent build · one person's repository, mostly the harness working on itself, July to December 2026</div>
         <div class="showcase-links">
           <a href={`${b}case-studies/agent-harness`} class="showcase-link">Read technical case study →</a>
           <a href="https://huggingface.co/spaces/MarioCasanovaCF/serenissima-harness" class="showcase-link">See it work ↗</a>
