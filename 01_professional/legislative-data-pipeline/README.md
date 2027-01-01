@@ -32,9 +32,9 @@ graph LR
 | Layer | Technology |
 |---|---|
 | Capture | Python, httpx, BeautifulSoup |
-| Warehouse | DuckDB (a Snowflake profile is included but not in use) |
+| Warehouse | DuckDB (Snowflake profile included) |
 | Transformation | dbt with dbt-duckdb |
-| Orchestration | None yet: three plain steps (Prefect is the planned choice, see ADR 001) |
+| Orchestration | Plain Python steps; Prefect design in ADR 001 |
 | Dashboard | Streamlit + Plotly |
 | CI/CD | GitHub Actions, Ruff, Mypy, Pytest |
 
