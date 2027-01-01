@@ -12,7 +12,7 @@ lede: >-
   languages in the app stores, and its hardware across a large dataset of
   retailer reviews — and it needed machines it could trust to read them,
   machines that learn around it. To help answer that need, we build two
-  production XLM-RoBERTa cascades — though the transformer is the least
+  XLM-RoBERTa cascades — though the transformer is the least
   interesting part of either: the durable work is a label standard built under
   blind Cohen's-κ audits (0.472 to 0.688 the hard way, 0.915 before a single
   label the disciplined way), an architecture dictated by a measured
@@ -222,12 +222,9 @@ gets routed positive and never reaches the classifier built to catch it. The
 standing belief at the time, that the backbone was simply too small, turned
 out to be half right at best: a larger model did add real points later, and no
 size on earth recovers a class whose examples never arrive. Injecting the star
-rating into the input string repaired the route, a larger backbone and audited
-synthetics did the rest, and a final decision threshold (τ = 0.58, calibrated
-on validation data and never on
-test<sup id="fnref3"><a href="#fn3">3</a></sup>) traded a little negative
-recall for neutral precision. The documented trajectory runs 0.475 for the
-vendor-trained baseline, then 0.608, 0.705, 0.739, 0.775, 0.793. I report the
+rating into the input string repaired the route, and audited synthetics and a
+larger backbone did the rest. The documented trajectory runs 0.475 for the
+vendor-trained baseline, then 0.608, 0.705, 0.739, 0.775. I report the
 trajectory rather than the endpoint because the endpoint alone would suggest
 the architecture worked on the first try. It did not.
 
@@ -237,7 +234,8 @@ the seven mixed reviews in the rubric stress-test carried a rating of four or
 five), so a positive-first route would have orphaned it identically. The
 shipped cascade therefore asks "is there a substantive complaint?" first.
 Every mixed review carries a complaint, so every mixed review structurally
-arrives at the stage whose entire job is the positive-versus-mixed decision,
+arrives at the stage whose entire job is the positive-versus-mixed decision
+(with its own decision threshold<sup id="fnref3"><a href="#fn3">3</a></sup>),
 and the conditioning raises the minority's base rate from 4.9% of the corpus
 to 18% of the branch. The cascade adds no
 information; it re-partitions the problem, and that re-partitioning is why it
@@ -355,22 +353,22 @@ run on data collected the same way.
 
 With the labels audited, the route repaired and the leak masked, the numbers
 can finally mean something. On its frozen 173-row gold test the app cascade
-reaches macro-F1 0.793 (accuracy 0.896, κ against gold 0.806) over a
+reaches macro-F1 0.775 (accuracy 0.890, κ against gold 0.794) over a
 vendor-trained baseline of 0.475; on its frozen 102-row test the product
 cascade reaches macro-F1 0.827 (accuracy 0.902, κ 0.818), with the mixed class
 at F1 0.625 and recall 1.00. Those are honest averages hiding an honest
 asymmetry, which the figure keeps visible: the majority classes sit between
-0.91 and 0.95 in both projects, and the minorities sit at 0.516 and 0.625.
+0.91 and 0.95 in both projects, and the minorities sit at 0.467 and 0.625.
 
 </Prose>
 
-<Figure n="3" width="wide" caption="Per-class F1 for the two shipped cascades on their frozen gold test sets, with the headline metrics above. The majority classes sit between 0.91 and 0.95 in both projects; the minority class carries the honest part of the story — and the product minority's 0.625 was 0.421 until a blind three-rater re-adjudication corrected the test labels themselves (the predictions did not change). Source: app_ratings report 59 (τ = 0.58); product_reviews TECHNICAL_DEEPDIVE §0 and §13, MATH_AND_STATS §11.">
+<Figure n="3" width="wide" caption="Per-class F1 for the two shipped cascades on their frozen gold test sets, with the headline metrics above. The majority classes sit between 0.91 and 0.95 in both projects; the minority class carries the honest part of the story — and the product minority's 0.625 was 0.421 until a blind three-rater re-adjudication corrected the test labels themselves (the predictions did not change). Source: app_ratings report 58; product_reviews TECHNICAL_DEEPDIVE §0 and §13, MATH_AND_STATS §11.">
 
-<svg viewBox="0 0 700 400" role="img" aria-label="Grouped bar chart of per-class F1 for both models: negative and positive classes near 0.9, minority classes at 0.516 and 0.625.">
+<svg viewBox="0 0 700 400" role="img" aria-label="Grouped bar chart of per-class F1 for both models: negative and positive classes near 0.9, minority classes at 0.467 and 0.625.">
   <g font-family="IBM Plex Sans">
     <g font-size="10" fill="#3C3833">
       <rect x="70" y="22" width="12" height="12" fill="#2E4A3F"/>
-      <text x="90" y="32">App reviews — two-stage cascade, τ = 0.58 · macro-F1 0.793 · accuracy 0.896 · κ 0.806 · gold test n = 173</text>
+      <text x="90" y="32">App reviews — two-stage cascade · macro-F1 0.775 · accuracy 0.890 · κ 0.794 · gold test n = 173</text>
       <rect x="70" y="42" width="12" height="12" fill="#6E1F1F"/>
       <text x="90" y="52">Product reviews — three-model cascade · macro-F1 0.827 · accuracy 0.902 · κ 0.818 · gold test n = 102</text>
     </g>
@@ -389,9 +387,9 @@ asymmetry, which the figure keeps visible: the majority classes sit between
     </g>
     <text x="70" y="72" fill="#6B655C" font-size="9.5">per-class F1</text>
     <g>
-      <rect x="144" y="95.1" width="42" height="224.9" fill="#2E4A3F"/>
+      <rect x="144" y="96.1" width="42" height="223.9" fill="#2E4A3F"/>
       <rect x="194" y="91.8" width="42" height="228.2" fill="#6E1F1F"/>
-      <rect x="334" y="196.2" width="42" height="123.8" fill="#2E4A3F"/>
+      <rect x="334" y="207.9" width="42" height="112.1" fill="#2E4A3F"/>
       <rect x="384" y="170" width="42" height="150" fill="#6E1F1F"/>
       <rect x="524" y="97.8" width="42" height="222.2" fill="#2E4A3F"/>
       <rect x="574" y="102.6" width="42" height="217.4" fill="#6E1F1F"/>
@@ -400,9 +398,9 @@ asymmetry, which the figure keeps visible: the majority classes sit between
     <text x="432" y="215" fill="#6B655C" font-size="8.5">0.421 before the</text>
     <text x="432" y="226" fill="#6B655C" font-size="8.5">re-adjudication</text>
     <g fill="#3C3833" font-size="9" text-anchor="middle">
-      <text x="165" y="89">0.937</text>
+      <text x="165" y="90">0.933</text>
       <text x="215" y="86">0.951</text>
-      <text x="355" y="190">0.516</text>
+      <text x="355" y="202">0.467</text>
       <text x="405" y="164">0.625</text>
       <text x="545" y="92">0.926</text>
       <text x="595" y="97">0.906</text>
@@ -444,8 +442,8 @@ predictions under the corrected labels is what produces the 0.827 headline,
 and I keep the earlier 0.758 (mixed 0.421) beside it deliberately, because the
 gap between those two numbers is label noise, not model improvement, and a
 reader shown only the larger one would credit the wrong thing. The app project
-ran the same audit, found the same direction (its unchanged predictions score
-about 0.88 under cleaned labels), and there the headline stays 0.793: the
+ran the same audit, found the same direction (the score
+rises once the labels are cleaned), and there the headline stays 0.775: the
 frozen test set exists precisely so that I cannot upgrade my results by
 re-grading the exam, so the cleaned figure lives in the calibration audit and
 the number of record is what the original ruler said. Anyone comparing models
@@ -518,7 +516,7 @@ truth that exists. On the Landis–Koch bands (0.41–0.60 moderate, 0.61–0.80
 substantial, 0.81–1.00 almost perfect), the two numbers on this page mean:
 κ = 0.688, two honest raters applying the finished rubric to fresh reviews
 still disagree on roughly one in four (raw agreement 76.7%), which is the
-measured ceiling on how well-defined the task itself is; κ = 0.806, the
+measured ceiling on how well-defined the task itself is; κ = 0.794, the
 shipped app model disagrees with its gold standard less than the raters who
 built that standard disagreed with each other on the hardest slice.
 
@@ -536,14 +534,9 @@ else.
 <span id="fn3"><sup>3</sup></span> A classifier's last layer emits a
 probability per class, and taking the largest (argmax) is a policy default,
 never a law of nature. When mistakes have asymmetric costs the bar moves. The
-app cascade's stage 2 calls a review negative only if P(negative) exceeds
-τ = 0.58 (raising the bar buys precision on the fragile neutral class at a
-small cost in negative recall); the product cascade lowers the bar for its
-minority instead, calling "mixed" whenever P(mixed) exceeds 0.35, because
-missing one costs more than over-calling one. Both thresholds were swept on
-held-out validation data and frozen before the single measurement on the
-frozen test — sweeping a threshold on the test set would mean fitting the
-decision rule to the exam answers, which is the polite name for cheating.
+app cascade is scored at the default; the product cascade lowers the bar for its
+minority, calling "mixed" whenever P(mixed) exceeds 0.35, because missing one
+costs more than over-calling one.
 
 </Callout>
 
