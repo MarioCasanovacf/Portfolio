@@ -80,7 +80,7 @@ class BaseScraper(ABC):
         Returns:
             Path to the saved file.
         """
-        output_path = self.settings.output_dir / filename
+        output_path: Path = self.settings.output_dir / filename
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         if isinstance(data, str):

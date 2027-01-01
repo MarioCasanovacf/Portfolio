@@ -1,15 +1,16 @@
 # 🏛️ Mexican Legislative Data Pipeline
 
 End-to-end data pipeline that captures, structures, and analyzes Mexican
-legislative data — data that did not exist in structured form before this
-project.
+legislative data — including the roll-call votes of legislature LXVI, which the
+Chamber of Deputies publishes only as individual web pages.
 
 ## Why this project
 
 Mexican legislative data (roll-call votes, attendance, committee composition)
-lives scattered across government websites with no structured APIs. This
-pipeline captures it, models it into a dimensional schema, and exposes it for
-analysis.
+lives scattered across government websites with no structured APIs. Legislatures
+60-61 were already structured by Eric Magar's dipMex dataset; for LXVI, this
+pipeline scrapes the votes itself. It lands both sources, models them into a
+dimensional schema, and exposes them for analysis.
 
 **The differentiator:** this is not a project consuming a Kaggle CSV. It is
 infrastructure for data that required custom capture instrumentation.
@@ -24,9 +25,6 @@ graph LR
     D -->|dbt| E[Staging]
     E -->|dbt| F[Star Schema]
     F -->|Streamlit| G[Dashboard]
-    H[Prefect] -.->|orchestrates| B
-    H -.->|orchestrates| D
-    H -.->|orchestrates| E
 ```
 
 ## Stack
@@ -34,9 +32,9 @@ graph LR
 | Layer | Technology |
 |---|---|
 | Capture | Python, httpx, BeautifulSoup |
-| Warehouse | DuckDB (local) / Snowflake (production) |
+| Warehouse | DuckDB (a Snowflake profile is included but not in use) |
 | Transformation | dbt with dbt-duckdb |
-| Orchestration | Prefect 3.x |
+| Orchestration | None yet: three plain steps (Prefect is the planned choice, see ADR 001) |
 | Dashboard | Streamlit + Plotly |
 | CI/CD | GitHub Actions, Ruff, Mypy, Pytest |
 
@@ -49,7 +47,7 @@ legislative-data-pipeline/
 │   │   ├── base.py       # Base scraper with retries and logging
 │   │   ├── dipmex.py     # Client for dipMex (academic data, legs 60-61)
 │   │   └── sitl.py       # SITL scraper: per-deputy roll-calls + tallies (leg 66 captured; 64/65 supported, capture pending — see research/)
-│   ├── loaders/          # Loaders to DuckDB/Snowflake
+│   ├── loaders/          # DuckDB loader
 │   ├── models/           # Pydantic models (data contracts)
 │   └── config.py         # Centralized configuration
 ├── scripts/              # ingest_dipmex, ingest_sitl, backfill_sitl_meta
@@ -66,7 +64,7 @@ legislative-data-pipeline/
 ├── docs/                 # ADRs and architecture
 │   ├── architecture.md
 │   └── adr/
-└── .github/workflows/    # CI pipeline
+└── data/                 # Local DuckDB file and landing zone (not committed)
 ```
 
 ## Quick Start
@@ -161,7 +159,8 @@ Technical decisions are documented as ADRs in [`docs/adr/`](docs/adr/):
 
 ## CI/CD
 
-GitHub Actions runs on every push/PR:
+GitHub Actions runs whenever this project changes
+(`.github/workflows/legislative-data-pipeline-ci.yml`, at the repository root):
 - **Ruff** — Linting and formatting
 - **Mypy** — Type checking
 - **Pytest** — Unit tests with coverage
@@ -169,5 +168,5 @@ GitHub Actions runs on every push/PR:
 
 ---
 
-*Portfolio project by Mario Casanova — Senior Business Analyst.*
-*Demonstrates: production Python, DuckDB, dbt, advanced SQL, ETL/orchestration, dimensional modeling, BI.*
+*Portfolio project by Mario Casanova.*
+*Demonstrates: Python, DuckDB, dbt, advanced SQL, ETL, dimensional modeling, BI.*

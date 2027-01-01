@@ -6,7 +6,7 @@ spec (research/ingestion_fix_spec.md). The live per-deputy capture path is
 `capture.sitl.SitlScraper`.
 """
 
-from capture.dipmex import DipMexClient
 from capture.base import BaseScraper
+from capture.dipmex import DipMexClient
 
 __all__ = ["BaseScraper", "DipMexClient"]

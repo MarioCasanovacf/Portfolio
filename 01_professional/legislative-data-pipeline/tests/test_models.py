@@ -1,7 +1,5 @@
 """Tests for Pydantic domain models."""
 
-from datetime import date
-
 import pytest
 
 from models.legislative import Deputy, VoteRecord, VoteSummary

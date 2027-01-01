@@ -13,7 +13,6 @@ DuckDB was chosen as the local proxy because:
 """
 
 from pathlib import Path
-from typing import Any
 
 import duckdb
 import pandas as pd
@@ -81,7 +80,9 @@ class DuckDBLoader:
         df["_loaded_at"] = pd.Timestamp.now()
 
         # Create or append to table.
-        self.conn.execute(f"CREATE TABLE IF NOT EXISTS {qualified_name} AS SELECT * FROM df LIMIT 0")
+        self.conn.execute(
+            f"CREATE TABLE IF NOT EXISTS {qualified_name} AS SELECT * FROM df LIMIT 0"
+        )
         self.conn.execute(f"INSERT INTO {qualified_name} SELECT * FROM df")
 
         row_count = len(df)
@@ -160,7 +161,9 @@ class DuckDBLoader:
 
         for stmt in statements:
             # Skip comments-only blocks.
-            lines = [l for l in stmt.split("\n") if not l.strip().startswith("--") and l.strip()]
+            lines = [
+                ln for ln in stmt.split("\n") if not ln.strip().startswith("--") and ln.strip()
+            ]
             if not lines:
                 continue
 
@@ -204,7 +207,5 @@ class DuckDBLoader:
         Returns:
             Number of rows.
         """
-        result = self.conn.execute(
-            f"SELECT COUNT(*) FROM {schema}.{table_name}"
-        ).fetchone()
+        result = self.conn.execute(f"SELECT COUNT(*) FROM {schema}.{table_name}").fetchone()
         return result[0] if result else 0

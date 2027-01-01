@@ -25,17 +25,14 @@ class CaptureSettings(BaseSettings):
     base_url_diputados: str = "https://sitl.diputados.gob.mx"
     base_url_senado: str = "https://www.senado.gob.mx"
     base_url_sil: str = "https://sil.gobernacion.gob.mx"
-    dipmex_repo_url: str = (
-        "https://raw.githubusercontent.com/emagar/dipMex/master"
-    )
+    dipmex_repo_url: str = "https://raw.githubusercontent.com/emagar/dipMex/master"
     request_timeout: int = 30
     max_retries: int = 3
     retry_backoff_base: float = 2.0
     rate_limit_delay: float = 1.0
     output_dir: Path = RAW_DIR
     user_agent: str = (
-        "MexLegislativePipeline/0.1 (academic research; "
-        "github.com/MarioCasanovacf/Portfolio)"
+        "MexLegislativePipeline/0.1 (academic research; github.com/MarioCasanovacf/Portfolio)"
     )
 
 
