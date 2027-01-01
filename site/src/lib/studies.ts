@@ -52,7 +52,7 @@ export const studies: Study[] = [
     track: 'industry',
     domain: 'Applied machine learning',
     title: 'The labels are the product',
-    dek: 'Two production sentiment models for a consumer smart-home hardware company — companion-app reviews across more than 20 languages, a large corpus of retailer product reviews — built on the premise that the fine-tuned transformer is the commodity and the label standard is the asset: rubrics versioned under blind Cohen-κ audits (0.472 → 0.688 the hard way, 0.915 before a single label the disciplined way), cascade routing chosen by a measured F1 = 0.000 failure, and a rival brand’s name caught carrying a 1.52× negativity lift — an unintentional leak, masked before training.',
+    dek: 'Two sentiment models for a consumer smart-home hardware company — companion-app reviews across more than 20 languages, a large corpus of retailer product reviews — built on the premise that the fine-tuned transformer is the commodity and the label standard is the asset: rubrics versioned under blind Cohen-κ audits (0.472 → 0.688 the hard way, 0.915 before a single label the disciplined way), cascade routing chosen by a measured F1 = 0.000 failure, and a rival brand’s name caught carrying a 1.52× negativity lift — an unintentional leak, masked before training.',
     methods: ['Labeling rubric + κ audits', 'XLM-RoBERTa cascades', 'Threshold calibration', 'Leakage control'],
     published: true,
   },

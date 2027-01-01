@@ -85,7 +85,7 @@ const b = base.endsWith('/') ? base : base + '/';
       <div class="deliverable-outcomes">
         <h4>Measured Impact:</h4>
         <ul>
-          <li><strong class="impact-lead">Restored trust in subscription revenue reporting across 13M accounts.</strong> Billing and device data were being joined on a key that meant different things in each table, and every report downstream inherited the mismatch. Correcting it lifted match accuracy to 97.6% — the business stopped running on a number it couldn't trust. <span class="prov">Anonymized client work</span></li>
+          <li><strong class="impact-lead">Restored trust in subscription revenue reporting.</strong> Billing and device data were being joined on a key that meant different things in each table, and every report downstream inherited the mismatch. Correcting it lifted match accuracy to 97.6% — the business stopped running on a number it couldn't trust. <span class="prov">Anonymized client work</span></li>
           <li><strong class="impact-lead">Caught a production query that was silently multiplying subscription records.</strong> It inflated conversion counts in a way no dashboard would ever flag, because the numbers looked plausible. Rebuilt the logic and proved the corrected counts against the quarterly business reference before anything shipped — the kind of error that quietly distorts a revenue narrative for quarters until someone goes looking. <span class="prov">Anonymized client work</span></li>
           <li><strong class="impact-lead">Built news-intelligence pipelines that stay duplicate-free no matter how many times they re-run.</strong> Restarts and backfills included — the feeds decision-makers read never show the same event twice, because identifiers are hash-derived: duplicate prevention doesn't depend on anyone following procedure. <span class="prov">Anonymized client work</span></li>
           <li><strong class="impact-lead">Designed multi-tenant AI document search where each client's workspace is sealed off before any query executes.</strong> Isolation is enforced before retrieval: a query can only ever see its own tenant's documents. Security that concurrent institutional clients can be shown, not promised. <span class="prov">Anonymized client work</span></li>
@@ -104,10 +104,10 @@ const b = base.endsWith('/') ? base : base + '/';
       <div class="deliverable-outcomes">
         <h4>Measured Impact:</h4>
         <ul>
-          <li><strong class="impact-lead">Made ML label quality auditable instead of taken on faith.</strong> A blind second rater and statistical acceptance gates decide what enters training, so the metrics reported are metrics that hold. The resulting classifier serves 26,000+ daily customer reviews in 20+ languages at 0.896 production accuracy (Kappa 0.806). <span class="prov">Anonymized client work</span></li>
-          <li><strong class="impact-lead">Cut vendor-file onboarding from 4–6 hours to a 5–10 minute review-and-confirm conversation.</strong> A team of 8 specialized AI agents does the heavy field-by-field matching against an institutional platform's integration format — the human keeps the final decision, and every mapping stays traceable for audit. <span class="prov">Anonymized client work</span></li>
+          <li><strong class="impact-lead">Made ML label quality auditable instead of taken on faith.</strong> A blind second rater and statistical acceptance gates decide what enters training. The resulting classifier reads customer reviews in 20+ languages and lifted macro-F1 from the vendor baseline's 0.475 to 0.775, at 89% accuracy. <span class="prov">Anonymized client work</span></li>
+          <li><strong class="impact-lead">Turned field-by-field vendor mapping into a review-and-confirm conversation.</strong> A team of 8 specialized AI agents does the heavy field-by-field matching against an institutional platform's integration format — the human keeps the final decision, and every mapping stays traceable for audit. <span class="prov">Anonymized client work</span></li>
           <li><strong class="impact-lead">Applied agentic and loop engineering.</strong> A <a href="https://huggingface.co/spaces/MarioCasanovaCF/serenissima-harness">coordination harness</a> where parallel AI agents claim work from a dependency graph, never approve their own output, and release stale locks automatically, with a professional —agile or cascade, depending on the agents' work— observability loop that audits agent reasoning against real outcomes and evolves the harness itself. This governance layer takes AI agents from a demo to work a company can answer for: the agent that builds does not sign off its own work, a second agent sent back 41 of 258 finished jobs, and every agent is told to publish only when a person asks for it or says yes. <span class="prov">Open source · independent build · one person's repository</span></li>
-          <li><strong class="impact-lead">Solved minority-class data scarcity with synthetic augmentation that can't flatter itself.</strong> Every generated sample is screened against a frozen validation set before training, so the reported accuracy was measured on data the model had never seen, and it held in production. <span class="prov">Anonymized client work</span></li>
+          <li><strong class="impact-lead">Solved minority-class data scarcity with synthetic augmentation that can't flatter itself.</strong> Every generated sample is screened against the frozen test set before training, and a blind audit decides which patterns ever reach the model — the rare class gets its examples without lowering the bar for them. <span class="prov">Anonymized client work</span></li>
         </ul>
       </div>
       <div class="deliverable-meta">
@@ -123,11 +123,11 @@ const b = base.endsWith('/') ? base : base + '/';
       <div class="deliverable-outcomes">
         <h4>Measured Impact:</h4>
         <ul>
-          <li><strong class="impact-lead">Gave marketing an empirically timed upsell window across 13M accounts.</strong> 80.7% of organic customers still hold a single product family, and those who expand follow a predictable clock — the companion accessory within weeks, the premium device at 9–13 months. Sending the offer a month early means burning it. <span class="prov">Anonymized client work</span></li>
-          <li><strong class="impact-lead">Delivered the cross-sell number a product review can trust (Lift 5.3, Confidence 85%).</strong> Computed by first excluding what inflates raw affinity metrics: hardware that ships together by technical necessity, and ~4M accounts where the customer never chose the product mix. <span class="prov">Anonymized client work</span></li>
+          <li><strong class="impact-lead">Gave marketing an empirically timed upsell window.</strong> Most organic customers still hold a single product family, and those who expand follow a predictable clock — the companion accessory within weeks, the premium device at 9–13 months. Sending the offer a month early means burning it. <span class="prov">Anonymized client work</span></li>
+          <li><strong class="impact-lead">Separated genuine cross-sell demand from products that have to be bought together.</strong> The strongest affinity in the catalog belonged to two devices that need each other to work — most dashboards would have sold it as an opportunity. Flagging it, and setting aside the accounts where the customer never chose the product mix, keeps the offer aimed at decisions customers actually make. <span class="prov">Anonymized client work</span></li>
           <li><strong class="impact-lead">Tuned upsell timing to the typical customer instead of a misleading average.</strong> Purchase-interval analysis built on medians, because the slow-buyer tail makes any mean-based cadence arrive late for most of the base. <span class="prov">Anonymized client work</span></li>
-          <li><strong class="impact-lead">Priced exotic options where standard Black–Scholes assumptions break down.</strong> Heston stochastic volatility Monte Carlo compiled to native speeds, plus Level-2 order books rebuilt deterministically from raw asynchronous market feeds — the quantitative depth behind the institutional-finance context. <span class="prov">Independent build · portfolio code</span></li>
-          <li><strong class="impact-lead">Building AI agents with memory.</strong> Every human-confirmed mapping becomes a worked example the system learns from, so the next vendor file starts from institutional experience and each onboarding predicts better than the last. Continuous learning inside a production workflow: AI that learns about your work, instead of a static chatbot. <span class="prov">Anonymized client work · in progress</span></li>
+          <li><strong class="impact-lead">Priced a path-dependent option where standard Black–Scholes assumptions break down.</strong> Heston stochastic volatility Monte Carlo with variance reduction that cuts the standard error 1.58×, plus a Level-2 order book rebuilt deterministically, event by event — the quantitative depth behind the institutional-finance context. <span class="prov">Independent build · portfolio code</span></li>
+          <li><strong class="impact-lead">Designed AI agents with memory.</strong> Every human-confirmed mapping becomes a worked example the agents can look up, so the next vendor file starts from decisions the team already made. AI that builds on your work, instead of a static chatbot. <span class="prov">Anonymized client work</span></li>
         </ul>
       </div>
       <div class="deliverable-meta">
@@ -154,16 +154,16 @@ const b = base.endsWith('/') ? base : base + '/';
         
         <div class="showcase-question">
           <span class="question-label">The Question:</span>
-          "How do we categorize thousands of daily customer reviews in 20+ languages when our team can't agree on what a 'good' or 'bad' review actually means?"
+          "How do we categorize thousands of customer reviews in 20+ languages when our team can't agree on what a 'good' or 'bad' review actually means?"
         </div>
 
         <p class="showcase-desc">
           I established a strict, audited labeling standard and built a cascaded language model pipeline that automatically processes reviews.
         </p>
         <div class="showcase-results">
-          <strong>Result:</strong> 26,000 daily reviews processed in 20+ languages, achieving a Macro-F1 of 0.793 and 89.6% accuracy.
+          <strong>Result:</strong> App reviews in 20+ languages classified at a Macro-F1 of 0.775 and 89% accuracy, up from a 0.475 vendor baseline — and the same method carried over to a corpus of 26,000 product reviews.
         </div>
-        <div class="showcase-prov">Anonymized client work · production system; the public case study masks entities and sources</div>
+        <div class="showcase-prov">Anonymized client work; the public case study masks entities and sources</div>
         <a href={`${b}case-studies/sentiment-cascade`} class="showcase-link">Read technical case study →</a>
       </div>
     </div>
