@@ -1,13 +1,23 @@
-name: CI
+name: Legislative data pipeline CI
 
+# Lives at the repository root because GitHub only runs workflows from here.
 on:
   push:
-    branches: [main]
+    paths:
+      - "01_professional/legislative-data-pipeline/**"
+      - ".github/workflows/legislative-data-pipeline-ci.yml"
   pull_request:
     branches: [main]
+    paths:
+      - "01_professional/legislative-data-pipeline/**"
+      - ".github/workflows/legislative-data-pipeline-ci.yml"
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: 01_professional/legislative-data-pipeline
 
 jobs:
   lint:
@@ -20,10 +30,10 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
+          cache-dependency-path: 01_professional/legislative-data-pipeline/pyproject.toml
 
       - name: Install dependencies
-        run: |
-          pip install -e ".[dev]"
+        run: pip install -e ".[dev]"
 
       - name: Ruff lint
         run: ruff check src/ tests/ flows/
@@ -44,10 +54,10 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
+          cache-dependency-path: 01_professional/legislative-data-pipeline/pyproject.toml
 
       - name: Install dependencies
-        run: |
-          pip install -e ".[dev]"
+        run: pip install -e ".[dev]"
 
       - name: Run tests
         run: pytest tests/ -v --tb=short --cov=src --cov-report=term-missing
@@ -55,7 +65,7 @@ jobs:
           PYTHONPATH: src
 
   dbt:
-    name: dbt Tests
+    name: dbt Compile
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,12 +74,14 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
+          cache-dependency-path: 01_professional/legislative-data-pipeline/pyproject.toml
 
       - name: Install dbt
         run: pip install dbt-duckdb
 
-      - name: dbt deps
-        run: cd dbt_project && dbt deps --profiles-dir .
-
+      # The DuckDB file is not committed; dbt only needs its folder to exist.
       - name: dbt compile
-        run: cd dbt_project && dbt compile --profiles-dir .
+        run: |
+          mkdir -p data
+          cd dbt_project
+          dbt compile --profiles-dir .

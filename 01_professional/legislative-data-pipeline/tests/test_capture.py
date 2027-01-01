@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from capture.base import BaseScraper
-from capture.dipmex import DipMexClient, DIPMEX_DATASETS
+from capture.dipmex import DIPMEX_DATASETS, DipMexClient
 from config import CaptureSettings
 
 

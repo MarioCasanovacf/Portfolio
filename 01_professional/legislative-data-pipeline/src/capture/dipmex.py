@@ -56,7 +56,7 @@ class DipMexClient(BaseScraper):
         url = f"{self.base_url}/{path}"
         try:
             response = self.fetch(url)
-            output_path = self.save_raw(
+            output_path: Path = self.save_raw(
                 response.text,
                 f"dipmex/{name}.csv",
             )

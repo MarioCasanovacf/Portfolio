@@ -5,8 +5,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from loaders.duckdb_loader import DuckDBLoader
 from config import WarehouseSettings
+from loaders.duckdb_loader import DuckDBLoader
 
 
 @pytest.fixture

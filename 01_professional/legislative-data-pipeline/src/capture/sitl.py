@@ -33,13 +33,17 @@ import csv
 import json
 import re
 import time
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import structlog
 from bs4 import BeautifulSoup
 
 from capture.base import BaseScraper
-from config import CaptureSettings
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from config import CaptureSettings
 
 logger = structlog.get_logger(__name__)
 
@@ -55,8 +59,8 @@ LEGISLATURES: dict[int, str] = {64: "lxiv", 65: "lxv", 66: "lxvi"}
 # `partidot` is the per-vote party-group/page index (NOT a stable party id — the
 # same value maps to different parties in different votes, and one party can span
 # several pages). The party name is read from each page; the scan is defensive.
-MAX_PARTIDOT = 30          # upper bound for the defensive upward scan
-EMPTY_RUN_STOP = 4         # stop scanning after this many CONSECUTIVE empty pages
+MAX_PARTIDOT = 30  # upper bound for the defensive upward scan
+EMPTY_RUN_STOP = 4  # stop scanning after this many CONSECUTIVE empty pages
 
 # "Sentido del voto" -> standardized vote_cast (matches dipMex's enum; the
 # attendance-only sense is kept distinct as PRESENT so nothing is lost).
@@ -70,8 +74,14 @@ VOTE_SENSE_MAP: dict[str, str] = {
 }
 
 VOTE_FIELDS = [
-    "legislature", "pert", "votaciont", "iddipt",
-    "legislator_name", "party", "vote_sense", "vote_cast",
+    "legislature",
+    "pert",
+    "votaciont",
+    "iddipt",
+    "legislator_name",
+    "party",
+    "vote_sense",
+    "vote_cast",
 ]
 
 # Per-vote metadata + official per-party tallies, both read from the estadistico
@@ -80,8 +90,15 @@ VOTE_FIELDS = [
 # cross-checked against SITL's official counts.
 META_FIELDS = ["legislature", "pert", "votaciont", "vote_date", "vote_date_raw", "title"]
 TALLY_FIELDS = [
-    "legislature", "votaciont", "party",
-    "a_favor", "en_contra", "abstencion", "solo_asistencia", "ausente", "total",
+    "legislature",
+    "votaciont",
+    "party",
+    "a_favor",
+    "en_contra",
+    "abstencion",
+    "solo_asistencia",
+    "ausente",
+    "total",
 ]
 
 
@@ -91,10 +108,12 @@ class SitlScraper(BaseScraper):
     def __init__(self, legislature: int = 66, settings: CaptureSettings | None = None) -> None:
         super().__init__(settings)
         if legislature not in LEGISLATURES:
-            raise ValueError(f"Unsupported legislature {legislature}; expected one of {list(LEGISLATURES)}")
+            raise ValueError(
+                f"Unsupported legislature {legislature}; expected one of {list(LEGISLATURES)}"
+            )
         self.legislature = legislature
-        self.slug = LEGISLATURES[legislature]            # e.g. "lxvi"
-        self.path_seg = self.slug.upper()                # e.g. "LXVI"
+        self.slug = LEGISLATURES[legislature]  # e.g. "lxvi"
+        self.path_seg = self.slug.upper()  # e.g. "LXVI"
         self.base = self.settings.base_url_diputados.rstrip("/")
         # SITL blocks the default academic UA — override with a browser UA.
         self.client.headers["User-Agent"] = BROWSER_UA
@@ -130,7 +149,7 @@ class SitlScraper(BaseScraper):
     # --- helpers ------------------------------------------------------------
     def _get_html(self, url: str) -> str:
         """Fetch a URL (with the base class's retries), then rate-limit politely."""
-        html = self.fetch(url).text
+        html: str = self.fetch(url).text
         time.sleep(self.settings.rate_limit_delay)
         return html
 
@@ -140,9 +159,11 @@ class SitlScraper(BaseScraper):
         return set()
 
     def _save_manifest(self, captured: set[int]) -> None:
-        self.manifest_path.write_text(json.dumps(
-            {"legislature": self.legislature, "captured_votaciont": sorted(captured)}, indent=2
-        ))
+        self.manifest_path.write_text(
+            json.dumps(
+                {"legislature": self.legislature, "captured_votaciont": sorted(captured)}, indent=2
+            )
+        )
 
     # --- parsing (faithful to the verified HTML structure) ------------------
     @staticmethod
@@ -181,26 +202,41 @@ class SitlScraper(BaseScraper):
             link = tr.find("a", href=re.compile(r"iddipt=\d+"))
             if not link:
                 continue
-            iddipt = int(re.search(r"iddipt=(\d+)", link["href"]).group(1))
+            id_match = re.search(r"iddipt=(\d+)", str(link["href"]))
+            if id_match is None:
+                continue
+            iddipt = int(id_match.group(1))
             name = " ".join(link.get_text(" ", strip=True).split()) or cells[1]
             sense = cells[-1]
-            rows.append({
-                "legislature": self.legislature,
-                "pert": pert,
-                "votaciont": votaciont,
-                "iddipt": iddipt,
-                "legislator_name": name,
-                "party": party,
-                "vote_sense": sense,
-                "vote_cast": VOTE_SENSE_MAP.get(sense.strip().lower(), ""),
-            })
+            rows.append(
+                {
+                    "legislature": self.legislature,
+                    "pert": pert,
+                    "votaciont": votaciont,
+                    "iddipt": iddipt,
+                    "legislator_name": name,
+                    "party": party,
+                    "vote_sense": sense,
+                    "vote_cast": VOTE_SENSE_MAP.get(sense.strip().lower(), ""),
+                }
+            )
         return rows
 
     # --- per-vote summary (estadistico): date, title, partidot ids, tallies -
     SPANISH_MONTHS = {
-        "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
-        "julio": 7, "agosto": 8, "septiembre": 9, "setiembre": 9, "octubre": 10,
-        "noviembre": 11, "diciembre": 12,
+        "enero": 1,
+        "febrero": 2,
+        "marzo": 3,
+        "abril": 4,
+        "mayo": 5,
+        "junio": 6,
+        "julio": 7,
+        "agosto": 8,
+        "septiembre": 9,
+        "setiembre": 9,
+        "octubre": 10,
+        "noviembre": 11,
+        "diciembre": 12,
     }
 
     @classmethod
@@ -240,19 +276,32 @@ class SitlScraper(BaseScraper):
         for tr in soup.find_all("tr"):
             cells = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
             if len(cells) != 7 or not all(c.isdigit() for c in cells[1:]):
-                continue                                  # skips header + wrapper rows
+                continue  # skips header + wrapper rows
             if cells[0].strip().upper().startswith("TOTAL"):
-                continue                                  # grand-total row, not a party
+                continue  # grand-total row, not a party
             n = [int(c) for c in cells[1:]]
-            tallies.append({
-                "legislature": legislature, "votaciont": votaciont, "party": cells[0],
-                "a_favor": n[0], "en_contra": n[1], "abstencion": n[2],
-                "solo_asistencia": n[3], "ausente": n[4], "total": n[5],
-            })
+            tallies.append(
+                {
+                    "legislature": legislature,
+                    "votaciont": votaciont,
+                    "party": cells[0],
+                    "a_favor": n[0],
+                    "en_contra": n[1],
+                    "abstencion": n[2],
+                    "solo_asistencia": n[3],
+                    "ausente": n[4],
+                    "total": n[5],
+                }
+            )
         return {
-            "legislature": legislature, "pert": pert, "votaciont": votaciont,
-            "vote_date": cls._parse_date(date_raw), "vote_date_raw": date_raw,
-            "title": title, "partidots": partidots, "tallies": tallies,
+            "legislature": legislature,
+            "pert": pert,
+            "votaciont": votaciont,
+            "vote_date": cls._parse_date(date_raw),
+            "vote_date_raw": date_raw,
+            "title": title,
+            "partidots": partidots,
+            "tallies": tallies,
         }
 
     def _fetch_estadistico(self, pert: int, votaciont: int) -> dict:
@@ -262,9 +311,16 @@ class SitlScraper(BaseScraper):
             html = self._get_html(self._estadistico_url(votaciont))
         except Exception:
             self.log.warning("estadistico_failed", votaciont=votaciont)
-            return {"legislature": self.legislature, "pert": pert, "votaciont": votaciont,
-                    "vote_date": "", "vote_date_raw": "", "title": "",
-                    "partidots": [], "tallies": []}
+            return {
+                "legislature": self.legislature,
+                "pert": pert,
+                "votaciont": votaciont,
+                "vote_date": "",
+                "vote_date_raw": "",
+                "title": "",
+                "partidots": [],
+                "tallies": [],
+            }
         self.save_raw(html, f"sitl/{self.slug}/raw/estadistico_v{votaciont}.html")
         return self._parse_estadistico(html, self.legislature, votaciont, pert)
 
@@ -288,17 +344,17 @@ class SitlScraper(BaseScraper):
             self.save_raw(html, f"sitl/{self.slug}/raw/v{votaciont}_p{partidot}.html")
             page_rows = self._parse_deputy_page(html, pert, votaciont)
             for r in page_rows:
-                rows.setdefault(r["iddipt"], r)   # dedup by deputy within the vote
+                rows.setdefault(r["iddipt"], r)  # dedup by deputy within the vote
             return bool(page_rows)
 
-        meta = self._fetch_estadistico(pert, votaciont)                 # date, title, partidots, tallies
+        meta = self._fetch_estadistico(pert, votaciont)  # date, title, partidots, tallies
 
         tried: set[int] = set()
-        for partidot in meta.get("partidots", []):                      # summary-linked pages
+        for partidot in meta.get("partidots", []):  # summary-linked pages
             tried.add(partidot)
             consume(partidot)
 
-        empties = 0                                                     # defensive upward scan
+        empties = 0  # defensive upward scan
         for partidot in range(1, MAX_PARTIDOT + 1):
             if partidot in tried:
                 continue
@@ -357,12 +413,18 @@ class SitlScraper(BaseScraper):
                     self._append_meta(meta)
                     self._append_tallies(meta.get("tallies", []))
                     captured.add(votaciont)
-                    self._save_manifest(captured)   # checkpoint after every vote -> resumable
+                    self._save_manifest(captured)  # checkpoint after every vote -> resumable
                     new_total += len(rows)
-                    self.log.info("sitl.vote_done", votaciont=votaciont,
-                                  rows=len(rows), date=meta.get("vote_date", ""))
+                    self.log.info(
+                        "sitl.vote_done",
+                        votaciont=votaciont,
+                        rows=len(rows),
+                        date=meta.get("vote_date", ""),
+                    )
 
-        self.log.info("sitl.done", new_rows=new_total, total_votes=len(captured), csv=str(self.votes_csv))
+        self.log.info(
+            "sitl.done", new_rows=new_total, total_votes=len(captured), csv=str(self.votes_csv)
+        )
         return [self.votes_csv, self.meta_csv, self.tallies_csv, self.manifest_path]
 
 
